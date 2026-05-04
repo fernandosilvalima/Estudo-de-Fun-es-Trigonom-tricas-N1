@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo de Funções Trigonométricas - SESI 192</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; color: #1a1a1a; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #004a8d; margin-bottom: 5px; }
+        .sub { text-align: center; color: #666; margin-bottom: 30px; font-weight: bold; }
+        .menu-principal { display: flex; justify-content: center; gap: 20px; margin-bottom: 40px; }
+        
+        button { padding: 15px 30px; font-size: 18px; cursor: pointer; border: none; border-radius: 50px; transition: 0.3s; background-color: #004a8d; color: white; font-weight: bold; }
+        button:hover { background-color: #003366; transform: scale(1.05); }
+        
+        .questao { display: none; border: 1px solid #e1e4e8; padding: 25px; margin-bottom: 25px; border-radius: 12px; background: #ffffff; }
+        .instrucoes { background: #fff9db; padding: 10px; border-left: 4px solid #fcc419; margin-bottom: 20px; font-size: 0.95em; }
+        .pergunta { margin: 8px 0; color: #444; }
+        .grafico-wrapper { margin-top: 20px; padding: 15px; border-top: 1px solid #eee; background: #fafafa; border-radius: 8px; display: none; }
+        canvas { max-width: 100%; height: 300px !important; }
+        
+        .btn-voltar { background-color: #6c757d; margin-top: 20px; }
+        .btn-grafico { background-color: #28a745; margin-top: 15px; font-size: 14px; padding: 10px 20px; border-radius: 5px; }
+        .latex-box { font-size: 1.4em; color: #004a8d; margin: 15px 0; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Estudo de Funções Trigonométricas</h1>
+    <p class="sub">SESI 192 ALUMÍNIO - SP</p>
+    
+    <div id="menu" class="menu-principal">
+        <button onclick="mostrarCategoria('seno')">Seno (\(\sin\))</button>
+        <button onclick="mostrarCategoria('cosseno')">Cosseno (\(\cos\))</button>
+        <button onclick="mostrarCategoria('tangente')">Tangente (\(\tan\))</button>
+    </div>
+
+    <div id="questoes-container"></div>
+
+    <div style="text-align: center;">
+        <button id="btnVoltar" class="btn-voltar" style="display:none;" onclick="voltarMenu()">Voltar ao Menu Principal</button>
+    </div>
+</div>
+
+<script>
+    const charts = {}; // Armazena instâncias dos gráficos
+
+    const dados = {
+        seno: [
+            { eq: "f(x) = 2 \\cdot \\sin(x)", a: 0, b: 2, c: 1, d: 0, tipo: 'sin' },
+            { eq: "f(x) = \\sin(3x)", a: 0, b: 1, c: 3, d: 0, tipo: 'sin' },
+            { eq: "f(x) = \\sin\\left(x - \\frac{\\pi}{2}\\right)", a: 0, b: 1, c: 1, d: -Math.PI/2, tipo: 'sin' },
+            { eq: "f(x) = 1 + \\sin(x)", a: 1, b: 1, c: 1, d: 0, tipo: 'sin' },
+            { eq: "f(x) = -1 + 2 \\cdot \\sin(2x)", a: -1, b: 2, c: 2, d: 0, tipo: 'sin' }
+        ],
+        cosseno: [
+            { eq: "g(x) = 0,5 \\cdot \\cos(x)", a: 0, b: 0.5, c: 1, d: 0, tipo: 'cos' },
+            { eq: "g(x) = \\cos(2x)", a: 0, b: 1, c: 2, d: 0, tipo: 'cos' },
+            { eq: "g(x) = \\cos(x + \\pi)", a: 0, b: 1, c: 1, d: Math.PI, tipo: 'cos' },
+            { eq: "g(x) = -2 + \\cos(x)", a: -2, b: 1, c: 1, d: 0, tipo: 'cos' },
+            { eq: "g(x) = 2 - 3 \\cdot \\cos\\left(\\frac{1}{2}x\\right)", a: 2, b: -3, c: 0.5, d: 0, tipo: 'cos' }
+        ],
+        tangente: [
+            { eq: "h(x) = 3 \\cdot \\tan(x)", a: 0, b: 3, c: 1, d: 0, tipo: 'tan' },
+            { eq: "h(x) = \\tan\\left(\\frac{x}{2}\\right)", a: 0, b: 1, c: 0.5, d: 0, tipo: 'tan' },
+            { eq: "h(x) = \\tan\\left(x - \\frac{\\pi}{4}\\right)", a: 0, b: 1, c: 1, d: -Math.PI/4, tipo: 'tan' },
+            { eq: "h(x) = -\\tan(x)", a: 0, b: -1, c: 1, d: 0, tipo: 'tan' },
+            { eq: "h(x) = 1 + \\tan(2x - \\pi)", a: 1, b: 1, c: 2, d: -Math.PI, tipo: 'tan' }
+        ]
+    };
+
+    function mostrarCategoria(cat) {
+        document.getElementById('menu').style.display = 'none';
+        document.getElementById('btnVoltar').style.display = 'inline-block';
+        const container = document.getElementById('questoes-container');
+        container.innerHTML = '';
+
+        dados[cat].forEach((q, i) => {
+            const idCanvas = `chart_${cat}_${i}`;
+            const div = document.createElement('div');
+            div.className = 'questao';
+            div.style.display = 'block';
+            div.innerHTML = `
+                <h3>Questão ${i + 1}</h3>
+                <div class="latex-box">\\[ ${q.eq} \\]</div>
+                <div class="instrucoes"><strong>Atividade Caderno:</strong> Responda os itens abaixo e faça o esboço antes de clicar no gráfico.</div>
+                <div class="pergunta">1. Identifique os coeficientes \(a, b, c\) e \(d\).</div>
+                <div class="pergunta">2. Determine o Período (\(P\)), Imagem (\(Im\)) e Amplitude.</div>
+                <div class="pergunta">3. Esboce o gráfico no intervalo de \(-2\pi\) a \(2\pi\).</div>
+                
+                <button class="btn-grafico" onclick="alternarGrafico('${idCanvas}', ${JSON.stringify(q).replace(/"/g, '&quot;')})">Gerar/Verificar Gráfico</button>
+                
+                <div id="wrapper_${idCanvas}" class="grafico-wrapper">
+                    <canvas id="${idCanvas}"></canvas>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        MathJax.typeset();
+    }
+
+    function voltarMenu() {
+        document.getElementById('menu').style.display = 'flex';
+        document.getElementById('questoes-container').innerHTML = '';
+        document.getElementById('btnVoltar').style.display = 'none';
+        // Limpa instâncias de gráficos ao sair
+        Object.keys(charts).forEach(key => {
+            charts[key].destroy();
+            delete charts[key];
+        });
+    }
+
+    function alternarGrafico(canvasId, q) {
+        const wrapper = document.getElementById('wrapper_' + canvasId);
+        
+        // Se já estiver visível, apenas esconde
+        if (wrapper.style.display === 'block') {
+            wrapper.style.display = 'none';
+            return;
+        }
+
+        wrapper.style.display = 'block';
+        
+        // Se o gráfico já existe, não reconstrói (opcional) ou destrói o anterior
+        if (charts[canvasId]) {
+            charts[canvasId].destroy();
+        }
+
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        const pontos = [];
+        
+        // Gerando pontos precisos
+        for (let x = -2 * Math.PI; x <= 2 * Math.PI; x += 0.05) {
+            let y;
+            const arg = q.c * x + q.d;
+            
+            if (q.tipo === 'sin') y = q.a + q.b * Math.sin(arg);
+            else if (q.tipo === 'cos') y = q.a + q.b * Math.cos(arg);
+            else if (q.tipo === 'tan') {
+                y = q.a + q.b * Math.tan(arg);
+                if (Math.abs(y) > 10) y = NaN; // Ignora valores extremos da tangente (assíntotas)
+            }
+            
+            pontos.push({x: x, y: y});
+        }
+
+        charts[canvasId] = new Chart(ctx, {
+            type: 'scatter', // Scatter permite plotar pontos (x,y) reais
+            data: {
+                datasets: [{
+                    label: 'f(x)',
+                    data: pontos,
+                    showLine: true,
+                    borderColor: '#004a8d',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'center',
+                        min: -6.5,
+                        max: 6.5,
+                        ticks: {
+                            stepSize: Math.PI / 2,
+                            callback: function(value) {
+                                const labels = {
+                                    '-6.28': '-2π', '-4.71': '-3π/2', '-3.14': '-π', '-1.57': '-π/2',
+                                    '0': '0', '1.57': 'π/2', '3.14': 'π', '4.71': '3π/2', '6.28': '2π'
+                                };
+                                const v = value.toFixed(2);
+                                return labels[v] || '';
+                            }
+                        },
+                        grid: { color: '#ddd' }
+                    },
+                    y: {
+                        position: 'center',
+                        min: (q.tipo === 'tan') ? -5 : undefined,
+                        max: (q.tipo === 'tan') ? 5 : undefined,
+                        grid: { color: '#ddd' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: true }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
